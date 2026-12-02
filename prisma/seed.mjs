@@ -59,7 +59,7 @@ async function main() {
   // ── ENVELOPPES ────────────────────────────────────────
   const enveloppesData = [
     { fullName: 'C65', taille: 'c65', pdsMax: 20,   poids: 5,  addrX: 109, addrY: 49, addrH: 45, addrL: 100 },
-    { fullName: 'C4',  taille: 'c4',  pdsMax: 2000, poids: 15, addrX: 20,  addrY: 50, addrH: 35, addrL: 100 },
+    { fullName: 'C4',  taille: 'c4',  pdsMax: 2000, poids: 15, addrX: 109, addrY: 50, addrH: 35, addrL: 100 },
   ]
   const enveloppes = []
   for (const e of enveloppesData) {
