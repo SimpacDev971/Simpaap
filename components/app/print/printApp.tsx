@@ -84,9 +84,31 @@ interface PDFFile {
   url: string;
   numPages: number;
   Courrier :  boolean
+  // Dimensions de la 1re page en mm (rotation /Rotate incluse), null si illisible
+  widthMm: number | null;
+  heightMm: number | null;
 }
 
 const WEIGHT_PER_SHEET_GRAMS = 5; // 1 sheet (feuille) = 5 grams
+
+// Format A4 portrait attendu pour le Courrier (fenêtre d'adresse calée dessus)
+const A4_WIDTH_MM = 210;
+const A4_HEIGHT_MM = 297;
+const A4_TOLERANCE_MM = 2;
+const PT_TO_MM = 25.4 / 72;
+
+const isA4Portrait = (pdf: PDFFile) =>
+  pdf.widthMm !== null && pdf.heightMm !== null &&
+  Math.abs(pdf.widthMm - A4_WIDTH_MM) <= A4_TOLERANCE_MM &&
+  Math.abs(pdf.heightMm - A4_HEIGHT_MM) <= A4_TOLERANCE_MM;
+
+const formatLabel = (pdf: PDFFile) => {
+  if (pdf.widthMm === null || pdf.heightMm === null) return 'format illisible';
+  const isA4Landscape =
+    Math.abs(pdf.widthMm - A4_HEIGHT_MM) <= A4_TOLERANCE_MM &&
+    Math.abs(pdf.heightMm - A4_WIDTH_MM) <= A4_TOLERANCE_MM;
+  return `${pdf.widthMm} × ${pdf.heightMm} mm${isA4Landscape ? ' (A4 paysage)' : ''}`;
+};
 
 // --- Main Application Component ---
 
@@ -272,14 +294,20 @@ export default function PrintApp() {
 
   // --- Gestion des fichiers ---
 
-  // Fonction utilitaire pour lire le nombre de pages via pdfjs
-  const getPdfPages = async (file: File, url: string): Promise<number> => {
+  // Fonction utilitaire pour lire le nombre de pages et le format de la 1re page via pdfjs
+  const getPdfInfo = async (file: File, url: string): Promise<{ numPages: number; widthMm: number | null; heightMm: number | null }> => {
     try {
       const loadedPdf = await pdfjs.getDocument(url).promise;
-      return loadedPdf.numPages;
+      const firstPage = await loadedPdf.getPage(1);
+      const viewport = firstPage.getViewport({ scale: 1 });
+      return {
+        numPages: loadedPdf.numPages,
+        widthMm: Math.round(viewport.width * PT_TO_MM),
+        heightMm: Math.round(viewport.height * PT_TO_MM),
+      };
     } catch (error) {
       console.error("Erreur lors de la lecture des pages du PDF:", file.name, error);
-      return 0;
+      return { numPages: 0, widthMm: null, heightMm: null };
     }
   };
 
@@ -295,9 +323,9 @@ export default function PrintApp() {
 
     const id = `source_${Date.now()}`;
     const url = URL.createObjectURL(selectedFile);
-    const numPages = await getPdfPages(selectedFile, url);
+    const { numPages, widthMm, heightMm } = await getPdfInfo(selectedFile, url);
 
-    const newSourceFile: PDFFile = { id, file: selectedFile, url, numPages,Courrier:true };
+    const newSourceFile: PDFFile = { id, file: selectedFile, url, numPages, widthMm, heightMm, Courrier:true };
 
     setSourceFile(newSourceFile);
     setSelectedPdfId(newSourceFile.id);
@@ -335,9 +363,9 @@ export default function PrintApp() {
 
       const id = `annexe_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       const url = URL.createObjectURL(file);
-      const numPages = await getPdfPages(file, url);
-      
-      return { id, file, url, numPages,Courrier:false };
+      const { numPages, widthMm, heightMm } = await getPdfInfo(file, url);
+
+      return { id, file, url, numPages, widthMm, heightMm, Courrier:false };
     });
 
     const newPdfFiles = (await Promise.all(filePromises)).filter((f): f is PDFFile => f !== null);
@@ -438,7 +466,12 @@ export default function PrintApp() {
       alert("Veuillez charger le Courrier.");
       return;
     }
-  
+
+    if (!isA4Portrait(sourceFile)) {
+      alert(`Le Courrier doit être au format A4 portrait (210 × 297 mm). Format détecté : ${formatLabel(sourceFile)}.`);
+      return;
+    }
+
     setIsSubmitting(true);
   
     const filesToSend = [sourceFile, ...annexes];
@@ -461,6 +494,7 @@ export default function PrintApp() {
           originfilename: pdf.file.name,
           pages: pdf.numPages,
           size: pdf.file.size,
+          firstPageMm: { width: pdf.widthMm, height: pdf.heightMm },
           isCourrier: pdf.Courrier,
           order: index,
         }))
@@ -603,7 +637,13 @@ export default function PrintApp() {
               <p className="text-xs">
                 {(sourceFile.file.size / 1024 / 1024).toFixed(2)} MB
                 {sourceFile.numPages > 0 && ` • ${sourceFile.numPages} page${sourceFile.numPages > 1 ? "s" : ""}`}
+                {` • ${formatLabel(sourceFile)}`}
               </p>
+              {!isA4Portrait(sourceFile) && (
+                <p className="text-xs text-red-600 font-medium mt-1">
+                  ⚠️ Format non accepté : le Courrier doit être en A4 portrait (210 × 297 mm).
+                </p>
+              )}
             </div>
           </div>
           <Button variant="destructive" size="icon" onClick={(e) => { e.stopPropagation(); handleRemoveSource(); }}>
@@ -1081,6 +1121,7 @@ export default function PrintApp() {
         onClick={handleSubmit}
         disabled={
           !sourceFile ||
+          !isA4Portrait(sourceFile) ||
           isSubmitting ||
           !selectedColor ||
           !selectedSide ||
