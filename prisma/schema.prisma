@@ -14,6 +14,12 @@ model Tenant {
   subdomain             String                  @unique
   createdAt             DateTime                @default(now())
   updatedAt             DateTime                @updatedAt
+  // Adresse de retour des AR (recommandés), copiée dans postage.retourAR du metadata.json
+  retourNom             String?
+  retourAd1             String?
+  retourAd2             String?
+  retourCp              String?
+  retourVille           String?
   users                 User[]
   tenant_application    tenant_application[]
   tenant_print_color    tenant_print_color[]

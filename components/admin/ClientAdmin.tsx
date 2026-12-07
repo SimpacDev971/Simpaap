@@ -1,5 +1,6 @@
 "use client";
 
+import ReturnAddressForm from "@/components/admin/ReturnAddressForm";
 import SimpaapCrud from "@/components/admin/simpaap/SimpaapCrud";
 import TenantsCrud from "@/components/admin/TenantsCrud";
 import UsersCrud from "@/components/admin/UsersCrud";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
 
-type TabType = "users" | "tenants" | "simpaap";
+type TabType = "users" | "tenants" | "simpaap" | "returnAddress";
 
 export default function ClientAdmin({ tenantSubdomain }: { tenantSubdomain: string }) {
   const [activeTab, setActiveTab] = useState<TabType>("users");
@@ -15,6 +16,8 @@ export default function ClientAdmin({ tenantSubdomain }: { tenantSubdomain: stri
 
   // Afficher les tabs SUPERADMIN seulement sur le subdomain admin
   const isSuperAdmin = tenantSubdomain === "admin" && session?.user?.role === "SUPERADMIN";
+  // Adresse Retour : ADMIN du tenant, ou SUPERADMIN (choix du client sur le tenant admin)
+  const canEditReturnAddress = session?.user?.role === "ADMIN" || session?.user?.role === "SUPERADMIN";
 
   return (
     <div className="space-y-6">
@@ -28,6 +31,15 @@ export default function ClientAdmin({ tenantSubdomain }: { tenantSubdomain: stri
           >
             Utilisateurs
           </Button>
+          {canEditReturnAddress && (
+            <Button
+              variant={activeTab === "returnAddress" ? "secondary" : "ghost"}
+              onClick={() => setActiveTab("returnAddress")}
+              className={activeTab === "returnAddress" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground border-b-2 border-transparent"}
+            >
+              Adresse Retour
+            </Button>
+          )}
           {isSuperAdmin && (
             <>
               <Button
@@ -54,6 +66,9 @@ export default function ClientAdmin({ tenantSubdomain }: { tenantSubdomain: stri
         {activeTab === "users" && <UsersCrud tenantSubdomain={tenantSubdomain} />}
         {activeTab === "tenants" && isSuperAdmin && <TenantsCrud />}
         {activeTab === "simpaap" && isSuperAdmin && <SimpaapCrud />}
+        {activeTab === "returnAddress" && canEditReturnAddress && (
+          <ReturnAddressForm tenantSubdomain={tenantSubdomain} canChooseTenant={isSuperAdmin} />
+        )}
       </div>
     </div>
   );

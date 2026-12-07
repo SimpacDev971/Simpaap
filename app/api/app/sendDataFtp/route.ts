@@ -93,6 +93,21 @@ export async function POST(request: NextRequest) {
           user: session.user.email ?? 'unknown',
       };
 
+      // Affranchissement : référence (saisie seulement en reco) et adresse retour AR (tenant, en base)
+      const postage = metadata.productionOptions?.postage;
+      if (postage) {
+          const isReco = postage.speed?.value === 'reco';
+          const reference = typeof postage.reference === 'string' ? postage.reference.trim().slice(0, 100) : '';
+          postage.reference = isReco ? reference : '';
+          postage.retourAR = {
+              nom: tenant?.retourNom ?? '',
+              ad1: tenant?.retourAd1 ?? '',
+              ad2: tenant?.retourAd2 ?? '',
+              cp: tenant?.retourCp ?? '',
+              ville: tenant?.retourVille ?? '',
+          };
+      }
+
       // Create print_item record
       if (tenant) {
           const printItem = await prisma.print_item.create({

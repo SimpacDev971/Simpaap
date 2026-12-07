@@ -137,6 +137,7 @@ export default function PrintApp() {
   const [selectedSide, setSelectedSide] = useState<PrintSide | null>(null);
   const [selectedEnveloppe, setSelectedEnveloppe] = useState<Enveloppe | null>(null);
   const [selectedSpeed, setSelectedSpeed] = useState<Speed | null>(null);
+  const [reference, setReference] = useState<string>(''); // Référence du recommandé (speed = reco)
   const [separation, setSeparation] = useState<number>(1); // Pages par destinataire (publipostage)
   const [calculatedRate, setCalculatedRate] = useState<PostageRate | null>(null);
   const [loadingRate, setLoadingRate] = useState(false);
@@ -146,6 +147,7 @@ export default function PrintApp() {
   const sides = printOptions?.sides || [];
   const enveloppes = printOptions?.enveloppes || [];
   const speeds = printOptions?.speeds || [];
+  const isReco = selectedSpeed?.value === 'reco';
 
   const sourceFileInputRef = useRef<HTMLInputElement>(null);
   const annexeFileInputRef = useRef<HTMLInputElement>(null);
@@ -544,6 +546,9 @@ export default function PrintApp() {
             speed: calculatedRate.speed,
           } : null,
           estimatedTotalPrice: totalPostageCost,
+          reference: isReco ? reference.trim() : "",
+          // Rempli côté serveur depuis l'adresse retour du tenant
+          retourAR: { nom: "", ad1: "", ad2: "", cp: "", ville: "" },
         }
       }
     };
@@ -964,6 +969,21 @@ export default function PrintApp() {
             <p className="text-sm text-destructive mt-1">Aucune vitesse disponible</p>
           )}
         </div>
+
+        {isReco && (
+          <div>
+            <Label htmlFor="reference">Référence</Label>
+            <Input
+              id="reference"
+              type="text"
+              maxLength={100}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+              placeholder="Référence du recommandé"
+              className="w-full"
+            />
+          </div>
+        )}
 
         <div>
           <Label htmlFor="separation">Pages par destinataire (publipostage)</Label>
