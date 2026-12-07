@@ -807,8 +807,23 @@ export default function PrintApp() {
 
       <main className="mx-auto px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
       <div className="lg:col-span-7 space-y-6">
-  <section>
+  <section className="space-y-4">
     <SourceUploader />
+    <div className={!sourceFile ? "opacity-50 pointer-events-none grayscale transition-all" : "transition-all"}>
+      <Label htmlFor="separation">Pages par destinataire (publipostage)</Label>
+      <Input
+        id="separation"
+        type="number"
+        min={1}
+        value={separation}
+        disabled={!sourceFile}
+        onChange={(e) => setSeparation(Math.max(1, parseInt(e.target.value) || 1))}
+        className="w-full"
+      />
+      <p className="text-xs text-muted-foreground mt-1">
+        Nombre de pages du document source par destinataire
+      </p>
+    </div>
   </section>
 
   <hr className="border-slate-200" />
@@ -984,21 +999,6 @@ export default function PrintApp() {
             />
           </div>
         )}
-
-        <div>
-          <Label htmlFor="separation">Pages par destinataire (publipostage)</Label>
-          <Input
-            id="separation"
-            type="number"
-            min={1}
-            value={separation}
-            onChange={(e) => setSeparation(Math.max(1, parseInt(e.target.value) || 1))}
-            className="w-full"
-          />
-          <p className="text-xs text-muted-foreground mt-1">
-            Nombre de pages du document source par destinataire
-          </p>
-        </div>
       </div>
 
       <div className="space-y-2">
