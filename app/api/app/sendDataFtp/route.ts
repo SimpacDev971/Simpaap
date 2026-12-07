@@ -80,31 +80,35 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: "Nom de fichier invalide" }, { status: 400 });
       }
 
-      // Create print_item record if user is authenticated
-      if (session?.user) {
-          const tenantSlug = session.user.tenantSlug;
-          if (tenantSlug) {
-              const tenant = await prisma.tenant.findUnique({
-                  where: { subdomain: tenantSlug },
-              });
+      // Tenant de l'utilisateur, lu en base depuis la session (jamais depuis le JSON reçu)
+      const tenantSlug = session.user.tenantSlug;
+      const tenant = tenantSlug
+          ? await prisma.tenant.findUnique({ where: { subdomain: tenantSlug } })
+          : null;
 
-              if (tenant) {
-                  const printItem = await prisma.print_item.create({
-                      data: {
-                          numTraitement: BigInt(metadata.meta?.numTraitement || Date.now()),
-                          tenantId: tenant.id,
-                          userId: session.user.id,
-                          totalPages: metadata.meta?.totalPages || 0,
-                          totalRecipients: metadata.productionOptions?.postage?.totalLetters || 0,
-                          totalCost: metadata.productionOptions?.postage?.totalCost || null,
-                          rawData: metadata,
-                          status: 'pending',
-                      },
-                  });
-                  printItemId = printItem.id;
-                  console.log(`✓ print_item created: ${printItemId} (numTraitement: ${metadata.meta?.numTraitement})`);
-              }
-          }
+      // client et user sont imposés côté serveur : le navigateur ne peut pas les choisir
+      metadata.meta = {
+          ...(metadata.meta ?? {}),
+          client: tenant?.name ?? tenantSlug ?? 'unknown',
+          user: session.user.email ?? 'unknown',
+      };
+
+      // Create print_item record
+      if (tenant) {
+          const printItem = await prisma.print_item.create({
+              data: {
+                  numTraitement: BigInt(metadata.meta?.numTraitement || Date.now()),
+                  tenantId: tenant.id,
+                  userId: session.user.id,
+                  totalPages: metadata.meta?.totalPages || 0,
+                  totalRecipients: metadata.productionOptions?.postage?.totalLetters || 0,
+                  totalCost: metadata.productionOptions?.postage?.totalCost || null,
+                  rawData: metadata,
+                  status: 'pending',
+              },
+          });
+          printItemId = printItem.id;
+          console.log(`✓ print_item created: ${printItemId} (numTraitement: ${metadata.meta?.numTraitement})`);
       }
 
       // Définition du dépôt avec uniqueKey si présent
