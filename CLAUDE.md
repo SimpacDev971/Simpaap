@@ -6,6 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Simpaap is a multi-tenant SaaS application built with Next.js 16 (App Router). Each tenant gets their own subdomain (e.g., `tenant.print.simp.ac`) with isolated data and customizable applications.
 
+## Git Workflow
+
+- `dev` branch deploys to Vercel (test environment); `main` deploys to Plesk (production).
+- Always work, commit and push on `dev`.
+- Merge `dev` into `main` (or push to `main`) only when Nico explicitly asks for it.
+
 ## Commands
 
 ```bash
