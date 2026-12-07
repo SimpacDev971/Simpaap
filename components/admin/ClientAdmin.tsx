@@ -16,8 +16,8 @@ export default function ClientAdmin({ tenantSubdomain }: { tenantSubdomain: stri
 
   // Afficher les tabs SUPERADMIN seulement sur le subdomain admin
   const isSuperAdmin = tenantSubdomain === "admin" && session?.user?.role === "SUPERADMIN";
-  // Adresse Retour : ADMIN du tenant, ou SUPERADMIN (choix du client sur le tenant admin)
-  const canEditReturnAddress = session?.user?.role === "ADMIN" || session?.user?.role === "SUPERADMIN";
+  // Adresse Retour de son propre client (le SUPERADMIN la gère dans Simpaap > Adresse Retour)
+  const canEditReturnAddress = !isSuperAdmin && (session?.user?.role === "ADMIN" || session?.user?.role === "SUPERADMIN");
 
   return (
     <div className="space-y-6">
@@ -67,7 +67,7 @@ export default function ClientAdmin({ tenantSubdomain }: { tenantSubdomain: stri
         {activeTab === "tenants" && isSuperAdmin && <TenantsCrud />}
         {activeTab === "simpaap" && isSuperAdmin && <SimpaapCrud />}
         {activeTab === "returnAddress" && canEditReturnAddress && (
-          <ReturnAddressForm tenantSubdomain={tenantSubdomain} canChooseTenant={isSuperAdmin} />
+          <ReturnAddressForm tenantSubdomain={tenantSubdomain} canChooseTenant={false} />
         )}
       </div>
     </div>

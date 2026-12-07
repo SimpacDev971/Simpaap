@@ -1,18 +1,19 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import ReturnAddressForm from "@/components/admin/ReturnAddressForm";
 import { useState } from "react";
 import AffranchissementsCrud from "./AffranchissementsCrud";
 import AffranchissementSpeedsCrud from "./AffranchissementSpeedsCrud";
 import EnveloppesCrud from "./EnveloppesCrud";
 import PrintOptionsCrud from "./shared/PrintOptionsCrud";
 
-type SubTabType = "colors" | "sides" | "enveloppes" | "speeds" | "affranchissements";
+type SubTabType = "colors" | "sides" | "enveloppes" | "speeds" | "affranchissements" | "returnAddress";
 
 interface SubTabConfig {
   id: SubTabType;
   label: string;
-  component: "PrintOptionsCrud" | "EnveloppesCrud" | "AffranchissementsCrud" | "AffranchissementSpeedsCrud";
+  component: "PrintOptionsCrud" | "EnveloppesCrud" | "AffranchissementsCrud" | "AffranchissementSpeedsCrud" | "ReturnAddressForm";
   apiEndpoint?: string;
   hasDescription?: boolean;
 }
@@ -23,6 +24,7 @@ const SUB_TABS: SubTabConfig[] = [
   { id: "enveloppes", label: "Enveloppes", component: "EnveloppesCrud" },
   { id: "speeds", label: "Affranchissements", component: "AffranchissementSpeedsCrud" },
   { id: "affranchissements", label: "Tarifs", component: "AffranchissementsCrud" },
+  { id: "returnAddress", label: "Adresse Retour", component: "ReturnAddressForm" },
 ];
 
 export default function SimpaapCrud() {
@@ -40,6 +42,8 @@ export default function SimpaapCrud() {
         return <AffranchissementSpeedsCrud />;
       case "AffranchissementsCrud":
         return <AffranchissementsCrud />;
+      case "ReturnAddressForm":
+        return <ReturnAddressForm tenantSubdomain="admin" canChooseTenant />;
       case "PrintOptionsCrud":
       default:
         return (
