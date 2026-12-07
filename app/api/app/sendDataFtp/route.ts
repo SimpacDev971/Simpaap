@@ -86,10 +86,11 @@ export async function POST(request: NextRequest) {
           ? await prisma.tenant.findUnique({ where: { subdomain: tenantSlug } })
           : null;
 
-      // client et user sont imposés côté serveur : le navigateur ne peut pas les choisir
+      // clientOdoo et user sont imposés côté serveur : le navigateur ne peut pas les choisir
+      const { client: _legacyClient, ...meta } = metadata.meta ?? {};
       metadata.meta = {
-          ...(metadata.meta ?? {}),
-          client: tenant?.name ?? tenantSlug ?? 'unknown',
+          ...meta,
+          clientOdoo: tenant?.name ?? tenantSlug ?? 'unknown',
           user: session.user.email ?? 'unknown',
       };
 

@@ -485,7 +485,7 @@ export default function PrintApp() {
         flux:'simpaap',
         submissionDate: new Date().toISOString(),
         numTraitement : uniqueKey,
-        client: session?.user?.tenantSlug || 'unknown',
+        clientOdoo: session?.user?.tenantSlug || 'unknown',
         user: session?.user?.email || 'unknown',
         userName: session?.user?.name || null,
         totalFiles: filesToSend.length,
