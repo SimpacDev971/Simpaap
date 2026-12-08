@@ -542,17 +542,19 @@ export default function PrintApp() {
             value: selectedSpeed.value,
             label: selectedSpeed.label,
           } : null,
-          affranchissement: calculatedRate ? {
-            id: calculatedRate.id,
-            fullName: calculatedRate.fullName,
-            name: calculatedRate.name,
-            price: calculatedRate.price,
-            speed: calculatedRate.speed,
-          } : null,
+          affranchissement: {
+            ...(calculatedRate ? {
+              id: calculatedRate.id,
+              fullName: calculatedRate.fullName,
+              name: calculatedRate.name,
+              price: calculatedRate.price,
+              speed: calculatedRate.speed,
+            } : {}),
+            reference: isReco ? reference.trim() : "",
+            // Rempli côté serveur depuis l'adresse retour du tenant
+            retourAR: { nom: "", ad1: "", ad2: "", cp: "", ville: "" },
+          },
           estimatedTotalPrice: totalPostageCost,
-          reference: isReco ? reference.trim() : "",
-          // Rempli côté serveur depuis l'adresse retour du tenant
-          retourAR: { nom: "", ad1: "", ad2: "", cp: "", ville: "" },
         }
       }
     };

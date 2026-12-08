@@ -103,18 +103,25 @@ export async function POST(request: NextRequest) {
           user: session.user.email ?? 'unknown',
       };
 
-      // Affranchissement : référence (saisie seulement en reco) et adresse retour AR (tenant, en base)
+      // Affranchissement : référence (saisie seulement en reco) et adresse retour AR (tenant, en base),
+      // rangées dans postage.affranchissement
       const postage = metadata.productionOptions?.postage;
       if (postage) {
           const isReco = postage.speed?.value === 'reco';
-          const reference = typeof postage.reference === 'string' ? postage.reference.trim().slice(0, 100) : '';
-          postage.reference = isReco ? reference : '';
-          postage.retourAR = {
-              nom: tenant?.retourNom ?? '',
-              ad1: tenant?.retourAd1 ?? '',
-              ad2: tenant?.retourAd2 ?? '',
-              cp: tenant?.retourCp ?? '',
-              ville: tenant?.retourVille ?? '',
+          const source = postage.affranchissement?.reference ?? postage.reference;
+          const reference = typeof source === 'string' ? source.trim().slice(0, 100) : '';
+          delete postage.reference;
+          delete postage.retourAR;
+          postage.affranchissement = {
+              ...(postage.affranchissement ?? {}),
+              reference: isReco ? reference : '',
+              retourAR: {
+                  nom: tenant.retourNom ?? '',
+                  ad1: tenant.retourAd1 ?? '',
+                  ad2: tenant.retourAd2 ?? '',
+                  cp: tenant.retourCp ?? '',
+                  ville: tenant.retourVille ?? '',
+              },
           };
       }
 
