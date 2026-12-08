@@ -95,11 +95,11 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: "Tenant introuvable" }, { status: 404 });
       }
 
-      // clientOdoo et user sont imposés côté serveur : le navigateur ne peut pas les choisir
-      const { client: _legacyClient, ...meta } = metadata.meta ?? {};
+      // client, clientOdoo et user sont imposés côté serveur : le navigateur ne peut pas les choisir
       metadata.meta = {
-          ...meta,
-          clientOdoo: tenant?.name ?? tenantSlug ?? 'unknown',
+          ...(metadata.meta ?? {}),
+          client: tenant.subdomain,   // sous-domaine (comme sur Atlas), ex. "wab"
+          clientOdoo: tenant.name,    // nom du client (comme sur Odoo)
           user: session.user.email ?? 'unknown',
       };
 

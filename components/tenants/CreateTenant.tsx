@@ -72,7 +72,7 @@ export default function CreateTenant({
       <h2 className="text-2xl font-bold mb-4 text-foreground">Créer un client</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">Nom du client *</label>
+          <label className="block text-sm font-medium text-foreground mb-1">Nom du client (comme sur Odoo) *</label>
           <input
             type="text"
             name="name"
@@ -80,22 +80,25 @@ export default function CreateTenant({
             onChange={handleChange}
             required
             className="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-background text-foreground placeholder-muted-foreground"
-            placeholder="Nom de l'organisation"
+            placeholder="Nom du client dans Odoo"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">Sous-domaine *</label>
+          <label className="block text-sm font-medium text-foreground mb-1">Sous-domaine (comme sur Atlas) *</label>
           <input
             type="text"
             name="subdomain"
             value={formData.subdomain}
             onChange={handleChange}
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?"
+            title="Uniquement des lettres minuscules, chiffres et tirets, sans espaces"
+            autoCapitalize="none"
+            spellCheck={false}
             className="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-background text-foreground placeholder-muted-foreground"
             placeholder="mon-client"
           />
-          <p className="text-xs text-muted-foreground mt-1">Uniquement des lettres minuscules, chiffres et tirets sans espaces</p>
+          <p className="text-xs text-muted-foreground mt-1">Uniquement des lettres minuscules, chiffres et tirets, sans espaces (pas de tiret au début ni à la fin)</p>
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1">Email de l'administrateur *</label>

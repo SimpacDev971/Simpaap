@@ -43,6 +43,7 @@ export type PrintStep = 'upload' | 'config' | 'success';
 export interface PrintSubmissionMeta {
   flux: string;
   submissionDate: string;
+  client: string;
   clientOdoo: string;
   user: string;
   totalFiles: number;

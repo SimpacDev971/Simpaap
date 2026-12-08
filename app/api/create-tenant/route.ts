@@ -35,7 +35,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate subdomain format
-    if (!isValidSubdomain(subdomain)) {
+    // Pas de mise en minuscules implicite : le sous-domaine doit être saisi tel qu'il est sur Atlas
+    if (typeof subdomain !== 'string' || !/^[a-z0-9-]+$/.test(subdomain) || !isValidSubdomain(subdomain)) {
       return NextResponse.json({ error: 'Format de sous-domaine invalide (lettres minuscules, chiffres et tirets uniquement)' }, { status: 400 })
     }
 
