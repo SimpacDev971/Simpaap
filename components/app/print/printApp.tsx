@@ -14,6 +14,7 @@ import {
   ShoppingBasket
 } from 'lucide-react';
 import { useSession } from "next-auth/react";
+import { useParams } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pdfjs } from "react-pdf";
 import { Reorder } from "framer-motion";
@@ -115,6 +116,8 @@ const formatLabel = (pdf: PDFFile) => {
 export default function PrintApp() {
   // Session pour récupérer les informations utilisateur
   const { data: session } = useSession();
+  // Tenant de la page (sous-domaine), pas celui du compte : un SUPERADMIN peut déposer pour n'importe quel tenant
+  const { subdomain } = useParams<{ subdomain: string }>();
 
   // Print options from cached context
   const { data: printOptions, isLoading: loadingOptions } = usePrintOptionsContext();
@@ -485,7 +488,7 @@ export default function PrintApp() {
         flux:'simpaap',
         submissionDate: new Date().toISOString(),
         numTraitement : uniqueKey,
-        clientOdoo: session?.user?.tenantSlug || 'unknown',
+        clientOdoo: subdomain || 'unknown', // remplacé côté serveur par Tenant.name
         user: session?.user?.email || 'unknown',
         userName: session?.user?.name || null,
         totalFiles: filesToSend.length,
@@ -563,6 +566,7 @@ export default function PrintApp() {
       });
   
       formData.append('metadata', JSON.stringify(jsonPayload));
+      formData.append('tenant', subdomain);
   
       const response = await fetch('/api/app/sendDataFtp', {
         method: 'POST',

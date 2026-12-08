@@ -1,6 +1,7 @@
 // app/api/app/sendDataFtp/route.ts — dépôt local sur le serveur
 // Les PDF et le metadata sont écrits dans DEPOSIT_DIR ; un cron externe vient les récupérer.
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { canAccessTenantSubdomain } from '@/lib/auth/apiGuards';
 import prisma from '@/lib/prisma';
 import { createWriteStream } from 'fs';
 import { mkdir, rename, rm, writeFile } from 'fs/promises';
@@ -80,11 +81,19 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: "Nom de fichier invalide" }, { status: 400 });
       }
 
-      // Tenant de l'utilisateur, lu en base depuis la session (jamais depuis le JSON reçu)
-      const tenantSlug = session.user.tenantSlug;
-      const tenant = tenantSlug
-          ? await prisma.tenant.findUnique({ where: { subdomain: tenantSlug } })
-          : null;
+      // Tenant de la page d'où part l'envoi (sous-domaine), à défaut celui du compte.
+      // Un SUPERADMIN peut déposer pour tous les tenants, les autres uniquement pour le leur.
+      const requestedTenant = formData.get("tenant");
+      const tenantSlug = typeof requestedTenant === "string" && requestedTenant
+          ? requestedTenant
+          : session.user.tenantSlug;
+      if (!tenantSlug || !canAccessTenantSubdomain(session, tenantSlug)) {
+          return NextResponse.json({ error: "Accès refusé à ce tenant" }, { status: 403 });
+      }
+      const tenant = await prisma.tenant.findUnique({ where: { subdomain: tenantSlug } });
+      if (!tenant) {
+          return NextResponse.json({ error: "Tenant introuvable" }, { status: 404 });
+      }
 
       // clientOdoo et user sont imposés côté serveur : le navigateur ne peut pas les choisir
       const { client: _legacyClient, ...meta } = metadata.meta ?? {};
